@@ -6,8 +6,8 @@ version: 4.0.0+1
 environment:
   sdk: ">=3.8.0 <4.0.0"
 
-dev_dependencies:
-  flutter_test:
+dependencies:
+  flutter:
     sdk: flutter
   firebase_core: ^4.1.0
   firebase_auth: ^6.0.2
