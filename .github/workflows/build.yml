@@ -14,11 +14,35 @@ jobs:
         with:
           distribution: 'zulu'
           java-version: '17'
+          cache: 'gradle'
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
+          cache: true
       - run: flutter pub get
-      - run: flutter build apk --release
+      - name: Build release APK
+        shell: bash
+        run: |
+          set -uo pipefail
+
+          for attempt in 1 2 3; do
+            log_file="$(mktemp)"
+            if flutter build apk --release 2>&1 | tee "$log_file"; then
+              rm -f "$log_file"
+              exit 0
+            fi
+
+            build_status=${PIPESTATUS[0]}
+            if [ "$attempt" -lt 3 ] && grep -Eqi '429|Too Many Requests|Could not resolve|Could not GET' "$log_file"; then
+              rm -f "$log_file"
+              echo "Dependency download failed (attempt ${attempt}/3); retrying in ${attempt}0 seconds..."
+              sleep "$((attempt * 10))"
+              continue
+            fi
+
+            rm -f "$log_file"
+            exit "$build_status"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: onelastecho-v4-apk
