@@ -2,10 +2,22 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow"><title>Admin chat — Gaya Amrouche</title><link rel="stylesheet" href="styles.css">
+  <meta name="robots" content="noindex, nofollow"><title>Modération — Gaya Amrouche</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css"><script defer src="site.js"></script>
 </head>
-<body><main class="wrap">
-  <header class="page-head"><div class="eyebrow">Zone privée</div><h1>Admin <span class="accent">chat</span></h1><p class="lead">La modération partagée nécessite une authentification administrateur et des règles de base de données sécurisées.</p></header>
-  <section class="card"><p class="notice">Le chat public de démonstration stocke les messages localement. Les fonctions de bannissement, d’envoi de médias et d’annonces ne sont pas activées sans backend sécurisé.</p><a class="button" href="index.html">← Retour au site</a></section>
-</main></body>
+<body>
+  <nav class="nav"><div class="wrap nav-inner"><a class="brand" href="index.html">G.A <small>MODÉRATION</small></a><button class="menu-toggle" aria-expanded="false">Menu</button><div class="nav-links"><a href="admin.html">Administration</a><a href="chat.html">Ouvrir le chat</a><a href="index.html">Retour au site</a></div></div></nav>
+  <main class="wrap">
+    <header class="page-head"><div class="eyebrow">Outils de communauté</div><h1>Modération <span class="accent">du chat</span></h1><p class="lead">Gère les messages de démonstration conservés sur cet appareil.</p></header>
+    <p class="notice">Le chat n’est pas synchronisé entre visiteurs. Les suppressions et blocages ci-dessous s’appliquent uniquement à cette installation locale.</p>
+    <section class="admin-panel">
+      <div class="admin-top"><div><h2>Messages locaux</h2><p class="muted" id="moderationCount">Chargement…</p></div><div class="actions"><button class="button" id="exportChat">Exporter les messages</button><button class="button" id="clearChat">Effacer tous les messages</button></div></div>
+      <div id="moderationList" class="admin-list"></div>
+      <div class="admin-panel" style="margin-top:20px"><h3>Pseudos masqués</h3><form id="banForm" class="admin-form"><label>Ajouter un pseudo à la liste locale<input name="name" maxlength="20" required></label><div><button class="button primary" type="submit">Masquer ce pseudo</button></div></form><div id="banList" class="admin-list"></div></div>
+      <p class="admin-status" id="moderationStatus" role="status"></p>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap"><a href="admin.html">← Administration</a></div></footer>
+</body>
 </html>

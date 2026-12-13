@@ -2,10 +2,78 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow"><title>Administration — Gaya Amrouche</title><link rel="stylesheet" href="styles.css">
+  <meta name="robots" content="noindex, nofollow"><title>Administration — Gaya Amrouche</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css"><script defer src="site.js"></script>
 </head>
-<body><main class="wrap">
-  <header class="page-head"><div class="eyebrow">Zone privée</div><h1>Administration</h1><p class="lead">Le tableau de bord de production nécessite un service d’authentification et des règles d’accès configurées côté serveur.</p></header>
-  <section class="card"><p class="notice">Aucune donnée de visiteur ni action d’administration n’est activée dans cette version statique. Ne déploie pas de panneau admin sans règles Firestore limitées à un compte administrateur autorisé.</p><a class="button" href="index.html">← Retour au site</a></section>
-</main></body>
+<body>
+  <nav class="nav"><div class="wrap nav-inner"><a class="brand" href="index.html">G.A <small>ADMIN</small></a><button class="menu-toggle" aria-expanded="false">Menu</button><div class="nav-links"><a href="index.html">Retour au site</a><a href="admin-chat.html">Modération</a><a href="database.html">Confidentialité</a></div></div></nav>
+  <main class="wrap">
+    <header class="page-head"><div class="eyebrow">Centre de contrôle</div><h1>Administration <span class="accent">du site</span></h1><p class="lead">Gère les contenus et préférences enregistrés sur cet appareil.</p></header>
+    <p class="notice">Mode local : ces changements sont enregistrés dans le navigateur de cet appareil uniquement. Ils ne modifient pas le site public. Une authentification et un backend sont nécessaires pour publier et partager des changements.</p>
+    <div class="admin-shell">
+      <nav class="admin-side" aria-label="Sections d’administration">
+        <button class="active" data-admin-tab="overview">Vue d’ensemble</button>
+        <button data-admin-tab="content">Contenus</button>
+        <button data-admin-tab="announcement">Annonce</button>
+        <button data-admin-tab="settings">Paramètres</button>
+        <button data-admin-tab="export">Sauvegarde</button>
+      </nav>
+      <div class="admin-main">
+        <section class="admin-view" data-admin-view="overview">
+          <div class="admin-top"><h2>Vue d’ensemble</h2><a class="button" href="admin-chat.html">Ouvrir la modération</a></div>
+          <div class="admin-stats">
+            <div class="admin-stat"><strong id="adminContentCount">0</strong><span>Contenus locaux</span></div>
+            <div class="admin-stat"><strong id="adminMessageCount">0</strong><span>Messages de démo</span></div>
+            <div class="admin-stat"><strong id="adminGoal">1 000</strong><span>Objectif membres</span></div>
+          </div>
+          <div class="admin-panel"><h3>Raccourcis</h3><div class="actions">
+            <button class="button primary" data-open-tab="content">＋ Ajouter un contenu</button>
+            <button class="button" data-open-tab="announcement">📢 Modifier l’annonce</button>
+            <button class="button" data-open-tab="settings">⚙️ Réglages du site</button>
+          </div></div>
+        </section>
+        <section class="admin-view hidden" data-admin-view="content">
+          <div class="admin-top"><div><h2>Gestion des contenus</h2><p class="muted">Ajoute des cartes visibles dans la page « Mon contenu » de cette installation.</p></div></div>
+          <form id="contentForm" class="admin-panel admin-form">
+            <input type="hidden" name="id">
+            <label>Titre<input name="title" maxlength="70" required placeholder="Ex. Ma routine de marche"></label>
+            <label>Description<textarea name="description" maxlength="240" required placeholder="Quelques mots sur le contenu"></textarea></label>
+            <label>Icône<select name="icon"><option value="👟">👟 Marche</option><option value="💚">💚 Bien-être</option><option value="📱">📱 Sweatcoin</option><option value="🏃">🏃 Sport</option><option value="✨">✨ Autre</option></select></label>
+            <label>URL d’image facultative (https)<input name="image" type="url" placeholder="https://…"></label>
+            <div class="actions"><button class="button primary" type="submit">Enregistrer le contenu</button><button class="button" type="reset">Effacer</button></div>
+            <p class="admin-status" id="contentStatus" role="status"></p>
+          </form>
+          <div id="contentList" class="admin-list"></div>
+        </section>
+        <section class="admin-view hidden" data-admin-view="announcement">
+          <div class="admin-panel"><h2>Annonce du site</h2><p class="muted">L’annonce s’affiche sur l’accueil dans ce navigateur.</p>
+            <form id="announcementForm" class="admin-form">
+              <label>Message<textarea name="text" maxlength="240" placeholder="Écris une annonce courte"></textarea></label>
+              <label><span><input name="enabled" type="checkbox"> Afficher l’annonce</span></label>
+              <div class="actions"><button class="button primary" type="submit">Enregistrer l’annonce</button><button class="button" id="clearAnnouncement" type="button">Retirer</button></div>
+              <p class="admin-status" id="announcementStatus" role="status"></p>
+            </form>
+          </div>
+        </section>
+        <section class="admin-view hidden" data-admin-view="settings">
+          <div class="admin-panel"><h2>Paramètres</h2><form id="settingsForm" class="admin-form">
+            <label>Objectif de membres<input name="goal" type="number" min="1" max="10000000" value="1000" required></label>
+            <label>Lien Sweatcoin<input name="referral" type="url" required></label>
+            <label>Compte Instagram<input name="instagram" type="url" required></label>
+            <div class="actions"><button class="button primary" type="submit">Enregistrer les paramètres</button></div>
+            <p class="admin-status" id="settingsStatus" role="status"></p>
+          </form></div>
+        </section>
+        <section class="admin-view hidden" data-admin-view="export">
+          <div class="admin-panel"><h2>Sauvegarde locale</h2><p class="muted">Télécharge ou réinitialise les préférences conservées dans ce navigateur.</p>
+            <div class="actions"><button class="button primary" id="exportAdminData">Télécharger la sauvegarde JSON</button><button class="button" id="resetAdminData">Réinitialiser les données locales</button></div>
+            <p class="admin-status" id="exportStatus" role="status"></p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="footer"><div class="wrap"><a href="index.html">Retour au site</a></div></footer>
+</body>
 </html>
