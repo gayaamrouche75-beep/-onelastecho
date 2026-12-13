@@ -2,8 +2,7 @@
 
 Flutter landing app for Gaya Amrouche's Sweatcoin community. It includes a
 responsive home page, community sections, FAQ, social links, and a switchable
-holiday color theme. The drawer includes theme options, and the Android app
-uses a custom G.A. launcher icon.
+holiday color theme.
 
 ## Run
 
