@@ -1,8 +1,8 @@
 # Gaya Amrouche — Sweatcoin
 
-Flutter landing app for Gaya Amrouche's Sweatcoin community. It includes a
-responsive home page, community sections, FAQ, social links, and a switchable
-holiday color theme.
+Flutter app for Gaya Amrouche's Sweatcoin community. It opens the bundled,
+responsive website in an in-app browser, including the home page, content
+gallery, community demo, and local administration pages.
 
 ## Run
 
@@ -18,16 +18,18 @@ and review publishing are not connected to a backend.
 
 ## Static website
 
-The matching static site lives in `assets/site/` and includes the home page, about,
-content, community demo, 404, and private admin/data placeholder pages. Firebase
-Hosting publishes this same directory, which is also bundled in the Android app:
-Open the globe icon or choose a page from the app menu to browse it in-app.
+The static site lives in `assets/site/` and includes the home page, about,
+content, community demo, and local administration pages. Firebase Hosting
+publishes this same directory, which is also bundled in the Android app. The
+app opens its home page directly; links between bundled pages stay in-app, and
+external web links open in the device browser.
 
 ```sh
 npx firebase-tools deploy --only hosting
 ```
 
-The community page and the admin content/moderation tools are local
-demonstrations; their data is stored only on the current device and is not
-published to other visitors. Shared administration and chat require a properly
-authorized backend. No visitor location, fingerprint, or IP tracking is enabled.
+The community page and admin content/moderation tools are local demonstrations;
+their data is stored only on the current device and is not published to other
+visitors. Android supports selecting local images for content. Shared
+administration and chat require a properly authorized backend. No visitor
+location, fingerprint, or IP tracking is enabled.

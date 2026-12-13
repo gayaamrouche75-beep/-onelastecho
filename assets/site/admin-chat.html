@@ -12,7 +12,8 @@
     <header class="page-head"><div class="eyebrow">Outils de communauté</div><h1>Modération <span class="accent">du chat</span></h1><p class="lead">Gère les messages de démonstration conservés sur cet appareil.</p></header>
     <p class="notice">Le chat n’est pas synchronisé entre visiteurs. Les suppressions et blocages ci-dessous s’appliquent uniquement à cette installation locale.</p>
     <section class="admin-panel">
-      <div class="admin-top"><div><h2>Messages locaux</h2><p class="muted" id="moderationCount">Chargement…</p></div><div class="actions"><button class="button" id="exportChat">Exporter les messages</button><button class="button" id="clearChat">Effacer tous les messages</button></div></div>
+      <div class="admin-top"><div><h2>Messages locaux</h2><p class="muted" id="moderationCount">Chargement…</p></div><div class="actions"><button class="button" id="toggleChatLock">Verrouiller le chat local</button><button class="button" id="exportChat">Exporter les messages</button><button class="button" id="clearChat">Effacer tous les messages</button></div></div>
+      <div class="chat-controls"><input id="moderationSearch" type="search" placeholder="Rechercher un pseudo ou un message…" aria-label="Rechercher des messages"><select id="moderationFilter" aria-label="Filtrer les messages"><option value="all">Tous les messages</option><option value="blocked">Pseudos masqués</option><option value="allowed">Pseudos non masqués</option></select></div>
       <div id="moderationList" class="admin-list"></div>
       <div class="admin-panel" style="margin-top:20px"><h3>Pseudos masqués</h3><form id="banForm" class="admin-form"><label>Ajouter un pseudo à la liste locale<input name="name" maxlength="20" required></label><div><button class="button primary" type="submit">Masquer ce pseudo</button></div></form><div id="banList" class="admin-list"></div></div>
       <p class="admin-status" id="moderationStatus" role="status"></p>

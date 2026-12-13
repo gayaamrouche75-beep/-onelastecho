@@ -27,6 +27,11 @@
             <div class="admin-stat"><strong id="adminMessageCount">0</strong><span>Messages de démo</span></div>
             <div class="admin-stat"><strong id="adminGoal">1 000</strong><span>Objectif membres</span></div>
           </div>
+          <div class="admin-panel" style="margin-bottom:18px"><h3>Actions rapides</h3><div class="actions">
+            <a class="button" href="contenu.html">👀 Prévisualiser le contenu</a>
+            <a class="button" href="index.html">🏠 Prévisualiser l’accueil</a>
+            <a class="button" href="chat.html">💬 Ouvrir la communauté</a>
+          </div></div>
           <div class="admin-panel"><h3>Raccourcis</h3><div class="actions">
             <button class="button primary" data-open-tab="content">＋ Ajouter un contenu</button>
             <button class="button" data-open-tab="announcement">📢 Modifier l’annonce</button>
@@ -36,14 +41,20 @@
         <section class="admin-view hidden" data-admin-view="content">
           <div class="admin-top"><div><h2>Gestion des contenus</h2><p class="muted">Ajoute des cartes visibles dans la page « Mon contenu » de cette installation.</p></div></div>
           <form id="contentForm" class="admin-panel admin-form">
-            <input type="hidden" name="id">
+            <input type="hidden" name="id"><input type="checkbox" name="removeImage" class="hidden">
             <label>Titre<input name="title" maxlength="70" required placeholder="Ex. Ma routine de marche"></label>
             <label>Description<textarea name="description" maxlength="240" required placeholder="Quelques mots sur le contenu"></textarea></label>
+            <label>Catégorie<select name="category"><option>Marche</option><option>Bien-être</option><option>Sweatcoin</option><option>Sport</option><option>Actualités</option><option>Autre</option></select></label>
             <label>Icône<select name="icon"><option value="👟">👟 Marche</option><option value="💚">💚 Bien-être</option><option value="📱">📱 Sweatcoin</option><option value="🏃">🏃 Sport</option><option value="✨">✨ Autre</option></select></label>
             <label>URL d’image facultative (https)<input name="image" type="url" placeholder="https://…"></label>
+            <label>Ou choisir une image depuis cet appareil<input name="imageFile" type="file" accept="image/*"></label>
+            <div class="image-preview-wrap hidden" id="adminImagePreviewWrap"><img class="content-image" id="adminImagePreview" alt="Aperçu de l’image"><button class="button" type="button" id="clearAdminImage">Retirer l’image</button></div>
+            <label class="check-label"><input name="featured" type="checkbox"> Mettre en avant sur l’accueil</label>
+            <label class="check-label"><input name="published" type="checkbox" checked> Visible dans la galerie</label>
             <div class="actions"><button class="button primary" type="submit">Enregistrer le contenu</button><button class="button" type="reset">Effacer</button></div>
             <p class="admin-status" id="contentStatus" role="status"></p>
           </form>
+          <div class="admin-toolbar"><label>Rechercher<input id="adminContentSearch" type="search" placeholder="Titre, description…"></label><label>Filtrer par catégorie<select id="adminCategoryFilter"><option value="">Toutes</option><option>Marche</option><option>Bien-être</option><option>Sweatcoin</option><option>Sport</option><option>Actualités</option><option>Autre</option></select></label></div>
           <div id="contentList" class="admin-list"></div>
         </section>
         <section class="admin-view hidden" data-admin-view="announcement">
@@ -61,13 +72,17 @@
             <label>Objectif de membres<input name="goal" type="number" min="1" max="10000000" value="1000" required></label>
             <label>Lien Sweatcoin<input name="referral" type="url" required></label>
             <label>Compte Instagram<input name="instagram" type="url" required></label>
+            <label>Compte TikTok<input name="tiktok" type="url"></label>
+            <label>Chaîne YouTube<input name="youtube" type="url"></label>
+            <label>Membres actuels (valeur affichée manuellement)<input name="members" type="number" min="0" max="10000000" value="0" required></label>
+            <label>Style d’accent<select name="theme"><option value="green">Vert (classique)</option><option value="gold">Doré</option><option value="blue">Bleu</option></select></label>
             <div class="actions"><button class="button primary" type="submit">Enregistrer les paramètres</button></div>
             <p class="admin-status" id="settingsStatus" role="status"></p>
           </form></div>
         </section>
         <section class="admin-view hidden" data-admin-view="export">
           <div class="admin-panel"><h2>Sauvegarde locale</h2><p class="muted">Télécharge ou réinitialise les préférences conservées dans ce navigateur.</p>
-            <div class="actions"><button class="button primary" id="exportAdminData">Télécharger la sauvegarde JSON</button><button class="button" id="resetAdminData">Réinitialiser les données locales</button></div>
+            <div class="actions"><button class="button primary" id="exportAdminData">Télécharger la sauvegarde JSON</button><label class="button" for="importAdminData">Restaurer une sauvegarde</label><input class="hidden" id="importAdminData" type="file" accept="application/json,.json"><button class="button" id="resetAdminData">Réinitialiser les données locales</button></div>
             <p class="admin-status" id="exportStatus" role="status"></p>
           </div>
         </section>

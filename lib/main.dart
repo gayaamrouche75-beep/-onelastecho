@@ -1,6 +1,8 @@
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 const _sweatcoinUrl = 'https://swcapp.com/i/gayaamrouche76006351605';
 const _instagramUrl = 'https://www.instagram.com/amrouche_gaya';
@@ -65,9 +67,9 @@ class _GayaAppState extends State<GayaApp> {
           ),
         ),
       ),
-      home: LandingPage(
-        holidayMode: holidayMode,
-        onThemeChanged: () => setState(() => holidayMode = !holidayMode),
+      home: const BundledSitePage(
+        assetName: 'index.html',
+        title: 'Gaya Amrouche — Sweatcoin',
       ),
     );
   }
@@ -1075,7 +1077,9 @@ class BundledSitePage extends StatefulWidget {
 class _BundledSitePageState extends State<BundledSitePage> {
   late final WebViewController _controller;
   bool _isLoading = true;
+  bool _canGoBack = false;
   String? _loadError;
+  String? _fileSelectionError;
 
   @override
   void initState() {
@@ -1088,7 +1092,7 @@ class _BundledSitePageState extends State<BundledSitePage> {
             if (mounted) setState(() => _isLoading = true);
           },
           onPageFinished: (_) {
-            if (mounted) setState(() => _isLoading = false);
+            _updateNavigationState();
           },
           onWebResourceError: (error) {
             if (error.isForMainFrame == true && mounted) {
@@ -1109,7 +1113,65 @@ class _BundledSitePageState extends State<BundledSitePage> {
           },
         ),
       );
-    _loadBundledPage();
+    _initialize();
+  }
+
+  Future<void> _initialize() async {
+    try {
+      await _configureFileSelection();
+    } catch (error) {
+      _fileSelectionError = error.toString();
+    }
+    await _loadBundledPage();
+    if (_fileSelectionError != null && mounted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Le choix de fichiers est indisponible : $_fileSelectionError',
+            ),
+          ),
+        );
+      });
+    }
+  }
+
+  Future<void> _configureFileSelection() async {
+    if (defaultTargetPlatform != TargetPlatform.android) return;
+    final controller = _controller.platform as AndroidWebViewController;
+    await controller.setOnShowFileSelector((params) async {
+      try {
+        final acceptedTypes = params.acceptTypes
+            .expand((type) => type.split(','))
+            .map((type) => type.trim())
+            .where((type) => type.isNotEmpty)
+            .toList();
+        final groups = acceptedTypes.isEmpty
+            ? null
+            : <XTypeGroup>[
+                XTypeGroup(
+                  label: 'Fichiers acceptés',
+                  mimeTypes: acceptedTypes,
+                ),
+              ];
+        final selected = <XFile>[];
+        if (params.mode == FileSelectorMode.openMultiple) {
+          selected.addAll(await openFiles(acceptedTypeGroups: groups));
+        } else {
+          final file = await openFile(acceptedTypeGroups: groups);
+          if (file != null) selected.add(file);
+        }
+        return selected.map((file) => file.path).toList();
+      } catch (error) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Impossible de choisir ce fichier : $error')),
+          );
+        }
+        return <String>[];
+      }
+    });
   }
 
   Future<void> _loadBundledPage() async {
@@ -1133,24 +1195,59 @@ class _BundledSitePageState extends State<BundledSitePage> {
     }
   }
 
+  Future<void> _updateNavigationState() async {
+    final canGoBack = await _controller.canGoBack();
+    if (!mounted) return;
+    setState(() {
+      _isLoading = false;
+      _canGoBack = canGoBack;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
-      body: Stack(
-        children: [
-          if (_loadError == null)
-            WebViewWidget(controller: _controller)
-          else
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(_loadError!, textAlign: TextAlign.center),
-              ),
-            ),
-          if (_isLoading)
-            const Center(child: CircularProgressIndicator()),
-        ],
+    return PopScope(
+      canPop: !_canGoBack,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _canGoBack) _controller.goBack();
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: Stack(
+            children: [
+              if (_loadError == null)
+                Semantics(
+                  label: widget.title,
+                  child: WebViewWidget(controller: _controller),
+                )
+              else
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(_loadError!, textAlign: TextAlign.center),
+                  ),
+                ),
+              if (_isLoading)
+                const Center(child: CircularProgressIndicator()),
+              if (_loadError != null)
+                Positioned(
+                  right: 12,
+                  bottom: 12,
+                  child: FloatingActionButton.small(
+                    tooltip: 'Réessayer',
+                    onPressed: () {
+                      setState(() {
+                        _loadError = null;
+                        _isLoading = true;
+                      });
+                      _loadBundledPage();
+                    },
+                    child: const Icon(Icons.refresh),
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }
