@@ -17,12 +17,16 @@ document.querySelectorAll("[data-local-form]").forEach((form) => {
 const chatForm = document.querySelector("#chatForm");
 if (chatForm) {
   const log = document.querySelector("#chatLog");
+  const status = document.querySelector("#chatStatus");
   const key = "gaya-community-chat-demo";
+  let storage;
   let messages = [];
   try {
-    messages = JSON.parse(localStorage.getItem(key) || "[]");
+    storage = window.localStorage;
+    messages = JSON.parse(storage.getItem(key) || "[]");
     if (!Array.isArray(messages)) messages = [];
   } catch {
+    storage = null;
     messages = [];
   }
   const render = () => {
@@ -51,7 +55,11 @@ if (chatForm) {
     if (!name || !text) return;
     messages.push({ name, text });
     messages = messages.slice(-50);
-    localStorage.setItem(key, JSON.stringify(messages));
+    try {
+      storage?.setItem(key, JSON.stringify(messages));
+    } catch {
+      status.textContent = "Le stockage local est indisponible sur cet appareil.";
+    }
     chatForm.elements.message.value = "";
     render();
   });

@@ -18,9 +18,10 @@ and review publishing are not connected to a backend.
 
 ## Static website
 
-The matching static site lives in `site/` and includes the home page, about,
+The matching static site lives in `assets/site/` and includes the home page, about,
 content, community demo, 404, and private admin/data placeholder pages. Firebase
-Hosting is configured to publish this directory:
+Hosting publishes this same directory, which is also bundled in the Android app:
+Open the globe icon or choose a page from the app menu to browse it in-app.
 
 ```sh
 npx firebase-tools deploy --only hosting

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
 const _sweatcoinUrl = 'https://swcapp.com/i/gayaamrouche76006351605';
 const _instagramUrl = 'https://www.instagram.com/amrouche_gaya';
@@ -138,6 +139,14 @@ class _LandingPageState extends State<LandingPage> {
     }
   }
 
+  void _showSitePage(String assetName, String title) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BundledSitePage(assetName: assetName, title: title),
+      ),
+    );
+  }
+
   void _showReviewDialog() {
     final nameController = TextEditingController();
     final reviewController = TextEditingController();
@@ -224,6 +233,11 @@ class _LandingPageState extends State<LandingPage> {
             ),
             actions: [
               IconButton(
+                tooltip: 'Ouvrir le site complet',
+                onPressed: () => _showSitePage('index.html', 'Site complet'),
+                icon: const Icon(Icons.language),
+              ),
+              IconButton(
                 tooltip: widget.holidayMode
                     ? 'Désactiver le thème festif'
                     : 'Activer le thème festif',
@@ -276,6 +290,16 @@ class _LandingPageState extends State<LandingPage> {
       ('FAQ', Icons.help_outline, 7),
       ('Contact', Icons.mail_outline, 9),
     ];
+    final sitePages = <(String, IconData, String)>[
+      ('Accueil du site', Icons.language, 'index.html'),
+      ('À propos', Icons.person_outline, 'about.html'),
+      ('Mon contenu', Icons.photo_library_outlined, 'contenu.html'),
+      ('Communauté', Icons.chat_bubble_outline, 'chat.html'),
+      ('Administration', Icons.admin_panel_settings_outlined, 'admin.html'),
+      ('Données visiteurs', Icons.privacy_tip_outlined, 'database.html'),
+      ('Modération du chat', Icons.forum_outlined, 'admin-chat.html'),
+      ('Page introuvable', Icons.error_outline, '404.html'),
+    ];
     return Drawer(
       backgroundColor: _card,
       child: SafeArea(
@@ -309,6 +333,28 @@ class _LandingPageState extends State<LandingPage> {
                       leading: Icon(icon, color: _accent),
                       title: Text(label),
                       onTap: () => _scrollTo(index),
+                    ),
+                  const Divider(),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 6),
+                    child: Text(
+                      'PAGES DU SITE',
+                      style: TextStyle(
+                        color: _accent.withOpacity(.8),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.4,
+                      ),
+                    ),
+                  ),
+                  for (final (label, icon, assetName) in sitePages)
+                    ListTile(
+                      leading: Icon(icon, color: _accent),
+                      title: Text(label),
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        _showSitePage(assetName, label);
+                      },
                     ),
                 ],
               ),
@@ -1008,6 +1054,104 @@ class _LandingPageState extends State<LandingPage> {
           ],
         );
       },
+    );
+  }
+}
+
+class BundledSitePage extends StatefulWidget {
+  const BundledSitePage({
+    required this.assetName,
+    required this.title,
+    super.key,
+  });
+
+  final String assetName;
+  final String title;
+
+  @override
+  State<BundledSitePage> createState() => _BundledSitePageState();
+}
+
+class _BundledSitePageState extends State<BundledSitePage> {
+  late final WebViewController _controller;
+  bool _isLoading = true;
+  String? _loadError;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onPageStarted: (_) {
+            if (mounted) setState(() => _isLoading = true);
+          },
+          onPageFinished: (_) {
+            if (mounted) setState(() => _isLoading = false);
+          },
+          onWebResourceError: (error) {
+            if (error.isForMainFrame == true && mounted) {
+              setState(() {
+                _isLoading = false;
+                _loadError = 'Cette page ne peut pas être chargée.';
+              });
+            }
+          },
+          onNavigationRequest: (request) {
+            final uri = Uri.tryParse(request.url);
+            if (uri != null &&
+                (uri.scheme == 'http' || uri.scheme == 'https')) {
+              _openExternal(uri);
+              return NavigationDecision.prevent;
+            }
+            return NavigationDecision.navigate;
+          },
+        ),
+      );
+    _loadBundledPage();
+  }
+
+  Future<void> _loadBundledPage() async {
+    try {
+      await _controller.loadFlutterAsset('assets/site/${widget.assetName}');
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _loadError = 'Erreur de chargement : $error';
+      });
+    }
+  }
+
+  Future<void> _openExternal(Uri uri) async {
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Impossible d’ouvrir ce lien.')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.title)),
+      body: Stack(
+        children: [
+          if (_loadError == null)
+            WebViewWidget(controller: _controller)
+          else
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(_loadError!, textAlign: TextAlign.center),
+              ),
+            ),
+          if (_isLoading)
+            const Center(child: CircularProgressIndicator()),
+        ],
+      ),
     );
   }
 }
