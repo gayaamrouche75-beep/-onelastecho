@@ -2,7 +2,8 @@
 
 Flutter app for Gaya Amrouche's Sweatcoin community. It opens the bundled,
 responsive website in an in-app browser, including the home page, content
-gallery, community demo, and local administration pages.
+gallery, community demo, and local administration pages. The Android app uses
+a custom G.A launcher icon and branded startup cover.
 
 ## Run
 
@@ -33,3 +34,7 @@ their data is stored only on the current device and is not published to other
 visitors. Android supports selecting local images for content. Shared
 administration and chat require a properly authorized backend. No visitor
 location, fingerprint, or IP tracking is enabled.
+
+The original vector artwork for the app icon and startup cover is in
+`assets/brand/`; Android launcher icon sizes are in
+`android/app/src/main/res/mipmap-*`.

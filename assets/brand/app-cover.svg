@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#07120c"/>
+      <stop offset=".55" stop-color="#0b2015"/>
+      <stop offset="1" stop-color="#030806"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#b7ff63" stop-opacity=".23"/>
+      <stop offset="1" stop-color="#b7ff63" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="route" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#b7ff63" stop-opacity=".08"/>
+      <stop offset=".5" stop-color="#b7ff63" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#b7ff63" stop-opacity=".1"/>
+    </linearGradient>
+    <pattern id="dots" width="34" height="34" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.5" fill="#d9ffd0" fill-opacity=".12"/>
+    </pattern>
+    <filter id="soft-shadow" x="-.5" y="-.5" width="2" height="2">
+      <feGaussianBlur stdDeviation="30"/>
+    </filter>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#background)"/>
+  <circle cx="815" cy="680" r="500" fill="url(#glow)"/>
+  <circle cx="180" cy="1460" r="430" fill="url(#glow)" opacity=".55"/>
+  <rect width="1080" height="1920" fill="url(#dots)" opacity=".42"/>
+  <path d="M-130 1090C80 970 205 1110 365 1030s185-260 360-246 245 237 475 110" fill="none" stroke="#b7ff63" stroke-opacity=".09" stroke-width="150" filter="url(#soft-shadow)"/>
+  <path d="M-130 1090C80 970 205 1110 365 1030s185-260 360-246 245 237 475 110" fill="none" stroke="url(#route)" stroke-width="4" stroke-dasharray="3 18" stroke-linecap="round"/>
+  <circle cx="172" cy="1038" r="11" fill="#b7ff63"/>
+  <circle cx="725" cy="784" r="9" fill="#b7ff63"/>
+  <circle cx="172" cy="1038" r="30" fill="none" stroke="#b7ff63" stroke-opacity=".3" stroke-width="2"/>
+  <circle cx="725" cy="784" r="28" fill="none" stroke="#b7ff63" stroke-opacity=".3" stroke-width="2"/>
+  <g transform="translate(540 688)">
+    <circle r="186" fill="#0c1e13" stroke="#b7ff63" stroke-opacity=".45" stroke-width="3"/>
+    <circle r="163" fill="none" stroke="#b7ff63" stroke-opacity=".13" stroke-width="2"/>
+    <text x="0" y="40" text-anchor="middle" fill="#b7ff63" font-family="Arial,sans-serif" font-size="124" font-weight="800" letter-spacing="-8">G.A</text>
+  </g>
+  <g fill="#b7ff63" opacity=".84">
+    <ellipse cx="294" cy="1228" rx="18" ry="31" transform="rotate(-28 294 1228)"/>
+    <ellipse cx="351" cy="1265" rx="18" ry="31" transform="rotate(-28 351 1265)"/>
+    <ellipse cx="729" cy="1190" rx="18" ry="31" transform="rotate(24 729 1190)"/>
+    <ellipse cx="782" cy="1150" rx="18" ry="31" transform="rotate(24 782 1150)"/>
+  </g>
+  <text x="540" y="1446" text-anchor="middle" fill="#f3f8f2" font-family="Arial,sans-serif" font-size="54" font-weight="700" letter-spacing="7">GAYA AMROUCHE</text>
+  <text x="540" y="1512" text-anchor="middle" fill="#b7ff63" font-family="Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="9">CHAQUE PAS COMPTE</text>
+  <rect x="390" y="1580" width="300" height="3" rx="2" fill="#b7ff63" opacity=".48"/>
+  <text x="540" y="1640" text-anchor="middle" fill="#d5e4d7" font-family="Arial,sans-serif" font-size="23" letter-spacing="2">MARCHE · PROGRESSE · PARTAGE</text>
+</svg>

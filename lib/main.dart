@@ -1078,6 +1078,7 @@ class BundledSitePage extends StatefulWidget {
 class _BundledSitePageState extends State<BundledSitePage> {
   late final WebViewController _controller;
   bool _isLoading = true;
+  bool _showSplash = true;
   bool _canGoBack = false;
   String? _loadError;
   String? _fileSelectionError;
@@ -1099,6 +1100,7 @@ class _BundledSitePageState extends State<BundledSitePage> {
             if (error.isForMainFrame == true && mounted) {
               setState(() {
                 _isLoading = false;
+                _showSplash = false;
                 _loadError = 'Cette page ne peut pas être chargée.';
               });
             }
@@ -1182,6 +1184,7 @@ class _BundledSitePageState extends State<BundledSitePage> {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
+        _showSplash = false;
         _loadError = 'Erreur de chargement : $error';
       });
     }
@@ -1201,6 +1204,7 @@ class _BundledSitePageState extends State<BundledSitePage> {
     if (!mounted) return;
     setState(() {
       _isLoading = false;
+      _showSplash = false;
       _canGoBack = canGoBack;
     });
   }
@@ -1216,7 +1220,7 @@ class _BundledSitePageState extends State<BundledSitePage> {
         body: SafeArea(
           child: Stack(
             children: [
-              if (_loadError == null)
+              if (_loadError == null && !_showSplash)
                 Semantics(
                   label: widget.title,
                   child: WebViewWidget(controller: _controller),
@@ -1228,8 +1232,27 @@ class _BundledSitePageState extends State<BundledSitePage> {
                     child: Text(_loadError!, textAlign: TextAlign.center),
                   ),
                 ),
-              if (_isLoading)
+              if (_showSplash && _loadError == null)
+                Image.asset(
+                  'assets/brand/app-cover.png',
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  height: double.infinity,
+                  semanticLabel: widget.title,
+                ),
+              if (_isLoading && !_showSplash)
                 const Center(child: CircularProgressIndicator()),
+              if (_showSplash && _isLoading && _loadError == null)
+                const Positioned(
+                  left: 32,
+                  right: 32,
+                  bottom: 36,
+                  child: LinearProgressIndicator(
+                    minHeight: 3,
+                    color: Color(0xFFB7FF63),
+                    backgroundColor: Color(0x55333333),
+                  ),
+                ),
               if (_loadError != null)
                 Positioned(
                   right: 12,
@@ -1240,6 +1263,7 @@ class _BundledSitePageState extends State<BundledSitePage> {
                       setState(() {
                         _loadError = null;
                         _isLoading = true;
+                        _showSplash = true;
                       });
                       _loadBundledPage();
                     },
