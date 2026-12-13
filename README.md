@@ -27,7 +27,7 @@ Open the globe icon or choose a page from the app menu to browse it in-app.
 npx firebase-tools deploy --only hosting
 ```
 
-The community page is a local demonstration; messages are stored only in the
-current browser. No visitor location, fingerprint, or IP tracking is enabled.
-Admin actions and shared chat need a properly authorized backend before they
-can be enabled.
+The community page and the admin content/moderation tools are local
+demonstrations; their data is stored only on the current device and is not
+published to other visitors. Shared administration and chat require a properly
+authorized backend. No visitor location, fingerprint, or IP tracking is enabled.
