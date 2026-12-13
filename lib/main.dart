@@ -138,6 +138,32 @@ class _LandingPageState extends State<LandingPage> {
     }
   }
 
+  Future<void> _openSettings() async {
+    Navigator.of(context).pop();
+    await Future<void>.delayed(const Duration(milliseconds: 220));
+    if (!mounted) return;
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: _card,
+        title: Text('Options', style: TextStyle(color: _accent)),
+        content: SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Thème festif'),
+          subtitle: const Text('Activer les couleurs dorées'),
+          value: widget.holidayMode,
+          onChanged: (_) => widget.onThemeChanged(),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Fermer'),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _showReviewDialog() {
     final nameController = TextEditingController();
     final reviewController = TextEditingController();
@@ -310,6 +336,12 @@ class _LandingPageState extends State<LandingPage> {
                       title: Text(label),
                       onTap: () => _scrollTo(index),
                     ),
+                  const Divider(),
+                  ListTile(
+                    leading: Icon(Icons.settings_outlined, color: _accent),
+                    title: const Text('Options'),
+                    onTap: _openSettings,
+                  ),
                 ],
               ),
             ),
