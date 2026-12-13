@@ -1,6 +1,11 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
@@ -10,6 +15,9 @@ const _instagramUrl = 'https://www.instagram.com/amrouche_gaya';
 const _tiktokUrl = 'https://www.tiktok.com/@gayaamrouche23';
 const _youtubeUrl = 'https://www.youtube.com/@GayaAmrouche';
 const _facebookUrl = 'https://www.facebook.com/profile.php?id=100082302203362';
+const _latestReleaseUrl =
+    'https://api.github.com/repos/gayaamrouche75-beep/-onelastecho/releases/latest';
+const _updateChannel = MethodChannel('com.onelastecho.v4/app_updates');
 
 const _darkBackground = Color(0xFF030806);
 const _darkCard = Color(0xFF0D170E);
@@ -18,6 +26,13 @@ const _greenAccent = Color(0xFFB7FF63);
 const _holidayBackground = Color(0xFF0A1128);
 const _holidayCard = Color(0xFF121E3C);
 const _goldAccent = Color(0xFFFFD700);
+
+class _AvailableUpdate {
+  const _AvailableUpdate({required this.version, required this.downloadUrl});
+
+  final String version;
+  final Uri downloadUrl;
+}
 
 void main() => runApp(const GayaApp());
 
@@ -1079,9 +1094,13 @@ class _BundledSitePageState extends State<BundledSitePage> {
   late final WebViewController _controller;
   bool _isLoading = true;
   bool _showSplash = true;
+  bool _isCheckingForUpdate = false;
+  bool _isPreparingUpdate = false;
+  bool _hasCheckedForUpdate = false;
   bool _canGoBack = false;
   String? _loadError;
   String? _fileSelectionError;
+  _AvailableUpdate? _availableUpdate;
 
   @override
   void initState() {
@@ -1199,6 +1218,150 @@ class _BundledSitePageState extends State<BundledSitePage> {
     }
   }
 
+  Future<_AvailableUpdate?> _findAvailableUpdate() async {
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 10)
+      ..userAgent = 'GayaAmrouche-Android';
+    try {
+      final request = await client
+          .getUrl(Uri.parse(_latestReleaseUrl))
+          .timeout(const Duration(seconds: 15));
+      request.headers.set(HttpHeaders.acceptHeader, 'application/vnd.github+json');
+      request.headers.set(HttpHeaders.cacheControlHeader, 'no-cache');
+      final response = await request.close().timeout(const Duration(seconds: 20));
+      if (response.statusCode == HttpStatus.notFound) return null;
+      if (response.statusCode != HttpStatus.ok) {
+        throw HttpException(
+          'GitHub a répondu avec le code ${response.statusCode}.',
+          uri: Uri.parse(_latestReleaseUrl),
+        );
+      }
+
+      final release = jsonDecode(
+        await response.transform(utf8.decoder).join(),
+      );
+      if (release is! Map<String, dynamic> ||
+          release['draft'] == true ||
+          release['prerelease'] == true) {
+        throw const FormatException('Réponse de version invalide.');
+      }
+      final tag = release['tag_name'];
+      final assets = release['assets'];
+      if (tag is! String || assets is! List) {
+        throw const FormatException('La publication ne contient pas de version valide.');
+      }
+      final asset = assets.whereType<Map<String, dynamic>>().firstWhere(
+        (item) => item['name'] == 'gaya-amrouche.apk',
+        orElse: () => throw const FormatException(
+          'Le fichier de mise à jour est absent de la publication.',
+        ),
+      );
+      final downloadUrl = Uri.tryParse(asset['browser_download_url'] as String? ?? '');
+      if (downloadUrl == null ||
+          downloadUrl.scheme != 'https' ||
+          downloadUrl.host != 'github.com' ||
+          !downloadUrl.path.startsWith(
+            '/gayaamrouche75-beep/-onelastecho/releases/download/',
+          ) ||
+          !downloadUrl.path.endsWith('/gaya-amrouche.apk')) {
+        throw const FormatException('Le lien de mise à jour n’est pas valide.');
+      }
+
+      final installedVersion = (await PackageInfo.fromPlatform()).version;
+      if (_compareVersions(tag, installedVersion) <= 0) return null;
+      return _AvailableUpdate(version: tag, downloadUrl: downloadUrl);
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  int _compareVersions(String first, String second) {
+    final versionPattern = RegExp(r'^v?(\d+)\.(\d+)\.(\d+)(?:\+\d+)?$');
+    final firstMatch = versionPattern.firstMatch(first);
+    final secondMatch = versionPattern.firstMatch(second);
+    if (firstMatch == null || secondMatch == null) {
+      throw const FormatException('Format de version non reconnu.');
+    }
+    for (var index = 1; index <= 3; index++) {
+      final difference =
+          int.parse(firstMatch.group(index)!) - int.parse(secondMatch.group(index)!);
+      if (difference != 0) return difference.sign;
+    }
+    return 0;
+  }
+
+  Future<void> _checkForUpdate({bool manual = false}) async {
+    if (_isCheckingForUpdate) return;
+    setState(() => _isCheckingForUpdate = true);
+    try {
+      final update = await _findAvailableUpdate();
+      if (!mounted) return;
+      setState(() => _availableUpdate = update);
+      final message = update == null
+          ? 'Aucune mise à jour disponible.'
+          : 'La version ${update.version} est disponible.';
+      if (manual || update != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(message),
+            action: update == null
+                ? null
+                : SnackBarAction(
+                    label: 'Installer',
+                    onPressed: _installAvailableUpdate,
+                  ),
+          ),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Vérification des mises à jour impossible : $error'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isCheckingForUpdate = false);
+    }
+  }
+
+  Future<void> _installAvailableUpdate() async {
+    final update = _availableUpdate;
+    if (update == null || _isPreparingUpdate) return;
+    setState(() => _isPreparingUpdate = true);
+    try {
+      final result = await _updateChannel.invokeMethod<String>(
+        'installUpdate',
+        {
+          'url': update.downloadUrl.toString(),
+          'version': update.version.replaceFirst(RegExp(r'^[vV]'), ''),
+        },
+      );
+      if (!mounted) return;
+      final message = switch (result) {
+        'permission_required' =>
+          'Autorise les installations depuis Gaya dans les paramètres, puis réessaie.',
+        'installer_opened' =>
+          'Confirme l’installation dans la fenêtre Android pour terminer la mise à jour.',
+        _ => 'Android n’a pas pu ouvrir l’installation.',
+      };
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    } on PlatformException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              error.message ?? 'Impossible de préparer la mise à jour.',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isPreparingUpdate = false);
+    }
+  }
+
   Future<void> _updateNavigationState() async {
     final canGoBack = await _controller.canGoBack();
     if (!mounted) return;
@@ -1207,6 +1370,11 @@ class _BundledSitePageState extends State<BundledSitePage> {
       _showSplash = false;
       _canGoBack = canGoBack;
     });
+    if (!_hasCheckedForUpdate &&
+        defaultTargetPlatform == TargetPlatform.android) {
+      _hasCheckedForUpdate = true;
+      _checkForUpdate();
+    }
   }
 
   @override
@@ -1225,7 +1393,7 @@ class _BundledSitePageState extends State<BundledSitePage> {
                   label: widget.title,
                   child: WebViewWidget(controller: _controller),
                 )
-              else
+              else if (_loadError != null)
                 Center(
                   child: Padding(
                     padding: const EdgeInsets.all(24),
@@ -1268,6 +1436,77 @@ class _BundledSitePageState extends State<BundledSitePage> {
                       _loadBundledPage();
                     },
                     child: const Icon(Icons.refresh),
+                  ),
+                ),
+              if (!_showSplash &&
+                  _loadError == null &&
+                  defaultTargetPlatform == TargetPlatform.android)
+                Positioned(
+                  top: 4,
+                  right: 4,
+                  child: Material(
+                    color: const Color(0xCC0D170E),
+                    shape: const CircleBorder(),
+                    child: IconButton(
+                      tooltip: 'Vérifier les mises à jour',
+                      onPressed: _isCheckingForUpdate
+                          ? null
+                          : () => _checkForUpdate(manual: true),
+                      icon: _isCheckingForUpdate
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.system_update_alt),
+                    ),
+                  ),
+                ),
+              if (_availableUpdate != null &&
+                  !_showSplash &&
+                  _loadError == null)
+                Positioned(
+                  left: 12,
+                  right: 12,
+                  bottom: 12,
+                  child: Material(
+                    color: const Color(0xF20D170E),
+                    borderRadius: BorderRadius.circular(18),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.system_update_alt,
+                            color: Color(0xFFB7FF63),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'Version ${_availableUpdate!.version} disponible',
+                              style: const TextStyle(color: Colors.white),
+                            ),
+                          ),
+                          if (_isPreparingUpdate)
+                            const SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          else
+                            FilledButton(
+                              onPressed: _installAvailableUpdate,
+                              child: const Text('Mettre à jour'),
+                            ),
+                          IconButton(
+                            tooltip: 'Masquer',
+                            onPressed: () =>
+                                setState(() => _availableUpdate = null),
+                            icon: const Icon(Icons.close, color: Colors.white),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
             ],

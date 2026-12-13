@@ -1,0 +1,75 @@
+name: Publish Android release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "zulu"
+          java-version: "21"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+      - name: Configure app signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_KEYSTORE_BASE64" || { echo "::error::Configure ANDROID_KEYSTORE_BASE64."; exit 1; }
+          test -n "$ANDROID_KEY_ALIAS" || { echo "::error::Configure ANDROID_KEY_ALIAS."; exit 1; }
+          test -n "$ANDROID_KEY_PASSWORD" || { echo "::error::Configure ANDROID_KEY_PASSWORD."; exit 1; }
+          test -n "$ANDROID_STORE_PASSWORD" || { echo "::error::Configure ANDROID_STORE_PASSWORD."; exit 1; }
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          values = {
+              "storeFile": "app/upload-keystore.jks",
+              "storePassword": os.environ["ANDROID_STORE_PASSWORD"],
+              "keyAlias": os.environ["ANDROID_KEY_ALIAS"],
+              "keyPassword": os.environ["ANDROID_KEY_PASSWORD"],
+          }
+          if any("\n" in value or "\r" in value for value in values.values()):
+              raise SystemExit("Signing properties must not contain newlines.")
+          def escape(value):
+              return value.replace("\\", "\\\\").replace(":", "\\:").replace("=", "\\=")
+          path = Path("android/key.properties")
+          path.write_text("".join(f"{key}={escape(value)}\n" for key, value in values.items()))
+          path.chmod(0o600)
+          PY
+      - name: Build signed APK
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          VERSION="${VERSION#v}"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Release tags must use the vMAJOR.MINOR.PATCH format."
+            exit 1
+          fi
+          flutter pub get
+          BUILD_NUMBER=$((GITHUB_RUN_NUMBER + 1))
+          flutter build apk --release --build-name "$VERSION" --build-number "$BUILD_NUMBER"
+          cp build/app/outputs/flutter-apk/app-release.apk gaya-amrouche.apk
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" gaya-amrouche.apk \
+            --title "Gaya Amrouche ${GITHUB_REF_NAME}" \
+            --generate-notes \
+            --latest

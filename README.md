@@ -38,3 +38,27 @@ location, fingerprint, or IP tracking is enabled.
 The original vector artwork for the app icon and startup cover is in
 `assets/brand/`; Android launcher icon sizes are in
 `android/app/src/main/res/mipmap-*`.
+
+## Android app updates
+
+The Android app checks the public GitHub Releases page on launch and includes
+an update-check button. When a newer stable release is available, users can
+download it in-app and confirm installation in Android. Android may first ask
+them to allow installs from this app; updates are never installed silently.
+
+Before publishing, add these repository Actions secrets using the same signing
+key already used for customer installs: `ANDROID_KEYSTORE_BASE64`,
+`ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, and `ANDROID_STORE_PASSWORD`.
+Keep the keystore private and do not commit it. The app checks the downloaded
+APK's package name, version, and signing certificate before handing it to
+Android.
+
+To publish a release, push a new semantic version tag, for example:
+
+```sh
+git tag v1.0.1
+git push origin v1.0.1
+```
+
+The workflow builds and attaches `gaya-amrouche.apk` to a public GitHub
+Release; the in-app checker only offers stable published releases.
