@@ -1,7 +1,7 @@
-name: gaya_sweatcoin
-description: Gaya Amrouche's Sweatcoin community landing app.
+name: onelastecho_v4
+description: Consent-based family and security center.
 publish_to: "none"
-version: 1.0.0+1
+version: 4.0.0+1
 
 environment:
   sdk: ">=3.8.0 <4.0.0"
@@ -9,7 +9,13 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  url_launcher: ^6.3.2
+  firebase_core: ^4.1.0
+  firebase_auth: ^6.0.2
+  cloud_firestore: ^6.0.1
+  firebase_messaging: ^16.0.0
+  geolocator: ^14.0.2
+  device_info_plus: ^12.1.0
+  permission_handler: ^12.0.1
 
 dev_dependencies:
   flutter_test:
