@@ -1,3 +1,4 @@
-Run `flutter create .` inside `mobile/` before the first build if the generated platform folders are incomplete.
-Then run `flutterfire configure`.
+The Android platform files are checked in. To add another Flutter platform,
+run `flutter create .` from the repository root. Firebase configuration is not
+required by this app.
 The repository intentionally does not include generated Firebase identifiers or secrets.
