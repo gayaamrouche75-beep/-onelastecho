@@ -137,11 +137,6 @@ class MainActivity : FlutterActivity() {
                     }
                 }
 
-                private fun isTrustedUpdateHost(uri: Uri): Boolean =
-                    uri.scheme == "https" &&
-                        (uri.host == "github.com" ||
-                            uri.host.orEmpty().endsWith(".githubusercontent.com"))
-
                 val apkInfo = packageInfoFromArchive(apkFile)
                     ?: throw IllegalStateException("The downloaded file is not a valid APK.")
                 if (apkInfo.packageName != packageName || apkInfo.versionName != expectedVersion) {
@@ -185,6 +180,11 @@ class MainActivity : FlutterActivity() {
             }
         }.start()
     }
+
+    private fun isTrustedUpdateHost(uri: Uri): Boolean =
+        uri.scheme == "https" &&
+            (uri.host == "github.com" ||
+                uri.host.orEmpty().endsWith(".githubusercontent.com"))
 
     @Suppress("DEPRECATION")
     private fun packageInfoForCurrentApp(): PackageInfo {
