@@ -1,4 +1,5 @@
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -1148,7 +1149,7 @@ class _BundledSitePageState extends State<BundledSitePage> {
             .where((type) => type.isNotEmpty)
             .toList();
         final groups = acceptedTypes.isEmpty
-            ? null
+            ? <XTypeGroup>[]
             : <XTypeGroup>[
                 XTypeGroup(
                   label: 'Fichiers acceptés',
