@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Espace communauté Gaya Amrouche.">
+  <title>Communauté — Gaya Amrouche</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css"><script defer src="site.js"></script>
+</head>
+<body>
+  <nav class="nav"><div class="wrap nav-inner"><a class="brand" href="index.html">G.A <small>COMMUNAUTÉ</small></a><button class="menu-toggle" aria-expanded="false">Menu</button><div class="nav-links"><a href="index.html">Accueil</a><a href="about.html">À propos</a><a href="contenu.html">Contenu</a></div></div></nav>
+  <main class="wrap">
+    <header class="page-head"><div class="eyebrow">Discussions autour de la marche</div><h1>La <span class="accent">communauté</span></h1><p class="lead">Un petit espace de démonstration pour partager la motivation.</p></header>
+    <section class="card">
+      <p class="notice">Mode démonstration : les messages sont enregistrés uniquement dans le navigateur de cet appareil. Ils ne sont pas publiés ni partagés avec d’autres visiteurs.</p>
+      <div class="chat-log" id="chatLog" aria-live="polite"></div>
+      <form class="form" id="chatForm">
+        <label for="chatName">Ton pseudo</label><input id="chatName" name="name" maxlength="20" required autocomplete="nickname">
+        <label for="chatMessage">Ton message</label><textarea id="chatMessage" name="message" maxlength="500" required></textarea>
+        <button class="button primary" type="submit">Envoyer</button>
+      </form>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap"><a href="index.html">Accueil</a> · <a href="contenu.html">Contenu</a></div></footer>
+</body>
+</html>

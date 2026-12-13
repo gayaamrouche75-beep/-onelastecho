@@ -15,3 +15,18 @@ flutter run
 
 External links use the platform's installed browser or app. Community counts
 and review publishing are not connected to a backend.
+
+## Static website
+
+The matching static site lives in `site/` and includes the home page, about,
+content, community demo, 404, and private admin/data placeholder pages. Firebase
+Hosting is configured to publish this directory:
+
+```sh
+npx firebase-tools deploy --only hosting
+```
+
+The community page is a local demonstration; messages are stored only in the
+current browser. No visitor location, fingerprint, or IP tracking is enabled.
+Admin actions and shared chat need a properly authorized backend before they
+can be enabled.
