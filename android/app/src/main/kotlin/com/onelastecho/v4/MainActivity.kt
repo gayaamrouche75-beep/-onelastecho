@@ -25,6 +25,7 @@ class MainActivity : FlutterActivity() {
             updateChannelName,
         ).setMethodCallHandler { call, result ->
             when (call.method) {
+                "shareInvite" -> shareInvite(result)
                 "installUpdate" -> {
                     val url = call.argument<String>("url")
                     val version = call.argument<String>("version")
@@ -36,6 +37,31 @@ class MainActivity : FlutterActivity() {
                 }
                 else -> result.notImplemented()
             }
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun packageVersionCode(info: PackageInfo): Long =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        info.longVersionCode
+    } else {
+        info.versionCode.toLong()
+    }
+
+    private fun shareInvite(result: MethodChannel.Result) {
+        val inviteUrl = "https://studio-5553771360-90dbe.web.app/"
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(
+                Intent.EXTRA_TEXT,
+                "Rejoins la communauté de Gaya Amrouche et découvre Sweatcoin ! $inviteUrl",
+            )
+        }
+        try {
+            startActivity(Intent.createChooser(shareIntent, "Inviter avec une application"))
+            result.success(null)
+        } catch (error: Exception) {
+            result.error("share_failed", error.localizedMessage, null)
         }
     }
 
@@ -139,11 +165,21 @@ class MainActivity : FlutterActivity() {
 
                 val apkInfo = packageInfoFromArchive(apkFile)
                     ?: throw IllegalStateException("The downloaded file is not a valid APK.")
-                if (apkInfo.packageName != packageName || apkInfo.versionName != expectedVersion) {
+                val installedInfo = packageInfoForCurrentApp()
+                if (
+                    apkInfo.packageName != packageName ||
+                    apkInfo.versionName != expectedVersion ||
+                    packageVersionCode(apkInfo) <= packageVersionCode(installedInfo)
+                ) {
                     throw IllegalStateException("The APK package or version does not match.")
                 }
-                val installedInfo = packageInfoForCurrentApp()
-                if (signingCertificates(apkInfo) != signingCertificates(installedInfo)) {
+                val downloadedCertificates = signingCertificates(apkInfo)
+                val installedCertificates = signingCertificates(installedInfo)
+                if (
+                    downloadedCertificates.isEmpty() ||
+                    installedCertificates.isEmpty() ||
+                    downloadedCertificates != installedCertificates
+                ) {
                     throw IllegalStateException(
                         "This update was not signed with the app's original signing key.",
                     )
@@ -184,7 +220,7 @@ class MainActivity : FlutterActivity() {
     private fun isTrustedUpdateHost(uri: Uri): Boolean =
         uri.scheme == "https" &&
             (uri.host == "github.com" ||
-                uri.host.orEmpty().endsWith(".githubusercontent.com"))
+                uri.host == "release-assets.githubusercontent.com")
 
     @Suppress("DEPRECATION")
     private fun packageInfoForCurrentApp(): PackageInfo {

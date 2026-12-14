@@ -35,6 +35,9 @@ visitors. Android supports selecting local images for content. Shared
 administration and chat require a properly authorized backend. No visitor
 location, fingerprint, or IP tracking is enabled.
 
+The community demo includes local message replies and emoji reactions, plus
+invitation sharing through Android's app chooser, WhatsApp, and Facebook.
+
 The original vector artwork for the app icon and startup cover is in
 `assets/brand/`; Android launcher icon sizes are in
 `android/app/src/main/res/mipmap-*`.

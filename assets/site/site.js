@@ -14,11 +14,57 @@ document.querySelectorAll("[data-local-form]").forEach((form) => {
   });
 });
 
+const inviteUrl = window.location.protocol === "file:"
+  ? "https://studio-5553771360-90dbe.web.app/"
+  : new URL("index.html", window.location.href).href;
+const inviteMessage = "Rejoins la communauté de Gaya Amrouche et découvre Sweatcoin !";
+const encodedInviteText = encodeURIComponent(`${inviteMessage} ${inviteUrl}`);
+document.querySelectorAll("[data-invite-share]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    try {
+      if (window.AppActions?.postMessage) {
+        window.AppActions.postMessage("shareInvite");
+      } else if (navigator.share) {
+        await navigator.share({
+          title: "Gaya Amrouche — Sweatcoin",
+          text: inviteMessage,
+          url: inviteUrl,
+        });
+      } else {
+        window.location.href = `mailto:?subject=${encodeURIComponent("Rejoins la communauté Gaya Amrouche")}&body=${encodedInviteText}`;
+      }
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        const status = button.closest(".invite-panel")?.querySelector("[role=status]");
+        if (status) status.textContent = "Le partage est indisponible sur cet appareil.";
+      }
+    }
+  });
+});
+document.querySelectorAll("[data-invite-whatsapp]").forEach((link) => {
+  link.href = `https://wa.me/?text=${encodedInviteText}`;
+});
+document.querySelectorAll("[data-invite-facebook]").forEach((link) => {
+  link.href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(inviteUrl)}`;
+});
+document.querySelectorAll("[data-invite-copy]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const status = button.closest(".invite-panel")?.querySelector("[role=status]");
+    try {
+      await navigator.clipboard.writeText(inviteUrl);
+      if (status) status.textContent = "Lien d’invitation copié.";
+    } catch {
+      if (status) status.textContent = "Copie indisponible. Utilise le bouton de partage.";
+    }
+  });
+});
+
 const chatForm = document.querySelector("#chatForm");
 if (chatForm) {
   const log = document.querySelector("#chatLog");
   const status = document.querySelector("#chatStatus");
   const key = "gaya-community-chat-demo";
+  const reactions = ["❤️", "🔥", "👏"];
   let storage;
   let messages = [];
   try {
@@ -43,9 +89,65 @@ if (chatForm) {
     for (const message of messages.slice(-50)) {
       const item = document.createElement("div");
       item.className = "chat-message";
+      const heading = document.createElement("div");
+      heading.className = "chat-message-heading";
       const author = document.createElement("strong");
-      author.textContent = `${message.name}: `;
-      item.append(author, document.createTextNode(message.text));
+      author.textContent = message.name;
+      const timestamp = document.createElement("time");
+      const createdAt = Date.parse(message.createdAt || "");
+      timestamp.textContent = Number.isFinite(createdAt)
+        ? new Date(createdAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
+        : "";
+      heading.append(author, timestamp);
+      const body = document.createElement("p");
+      body.className = "chat-message-body";
+      body.textContent = message.text;
+      const actions = document.createElement("div");
+      actions.className = "chat-message-actions";
+      const reply = document.createElement("button");
+      reply.type = "button";
+      reply.className = "chat-reply";
+      reply.textContent = "Répondre";
+      reply.addEventListener("click", () => {
+        chatForm.elements.message.value = `@${message.name} `;
+        chatForm.elements.message.focus();
+      });
+      actions.append(reply);
+      for (const emoji of reactions) {
+        const reactedBy = Array.isArray(message.reactions?.[emoji])
+          ? message.reactions[emoji]
+          : [];
+        const reaction = document.createElement("button");
+        reaction.type = "button";
+        reaction.className = "chat-reaction";
+        reaction.setAttribute("aria-pressed", String(reactedBy.includes(
+          chatForm.elements.name.value.trim() || "Visiteur",
+        )));
+        reaction.textContent = `${emoji} ${reactedBy.length || ""}`;
+        reaction.addEventListener("click", () => {
+          if (!storage) {
+            status.textContent = "Le stockage local est indisponible sur cet appareil.";
+            return;
+          }
+          const currentName = chatForm.elements.name.value.trim().slice(0, 20) || "Visiteur";
+          const users = Array.isArray(message.reactions?.[emoji])
+            ? [...message.reactions[emoji]]
+            : [];
+          const existingIndex = users.indexOf(currentName);
+          if (existingIndex >= 0) users.splice(existingIndex, 1);
+          else users.push(currentName);
+          message.reactions = { ...message.reactions, [emoji]: users };
+          try {
+            storage.setItem(key, JSON.stringify(messages));
+            status.textContent = "";
+            render();
+          } catch {
+            status.textContent = "Le stockage local est indisponible sur cet appareil.";
+          }
+        });
+        actions.append(reaction);
+      }
+      item.append(heading, body, actions);
       log.append(item);
     }
     log.scrollTop = log.scrollHeight;
@@ -74,7 +176,16 @@ if (chatForm) {
       status.textContent = "Ce pseudo ne peut pas publier dans cette démonstration locale.";
       return;
     }
-    const updatedMessages = [...messages, { name, text, createdAt: new Date().toISOString() }].slice(-50);
+    const updatedMessages = [
+      ...messages,
+      {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        name,
+        text,
+        createdAt: new Date().toISOString(),
+        reactions: {},
+      },
+    ].slice(-50);
     try {
       storage.setItem(key, JSON.stringify(updatedMessages));
     } catch {
@@ -83,7 +194,16 @@ if (chatForm) {
     }
     messages = updatedMessages;
     chatForm.elements.message.value = "";
+    status.textContent = "";
     render();
+  });
+  document.querySelectorAll("[data-chat-emoji]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const input = chatForm.elements.message;
+      const emoji = button.dataset.chatEmoji;
+      input.value = `${input.value}${emoji}`;
+      input.focus();
+    });
   });
 }
 

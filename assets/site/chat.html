@@ -11,12 +11,30 @@
   <nav class="nav"><div class="wrap nav-inner"><a class="brand" href="index.html">G.A <small>COMMUNAUTÉ</small></a><button class="menu-toggle" aria-expanded="false">Menu</button><div class="nav-links"><a href="index.html">Accueil</a><a href="about.html">À propos</a><a href="contenu.html">Contenu</a></div></div></nav>
   <main class="wrap">
     <header class="page-head"><div class="eyebrow">Discussions autour de la marche</div><h1>La <span class="accent">communauté</span></h1><p class="lead">Un petit espace de démonstration pour partager la motivation.</p></header>
+    <section class="card invite-panel">
+      <div class="eyebrow">Fais grandir la communauté</div>
+      <h2>Invite tes proches</h2>
+      <p class="muted">Partage le lien par message, WhatsApp, Facebook, Snapchat ou une autre application installée.</p>
+      <div class="actions">
+        <button class="button primary" type="button" data-invite-share>✉️ Inviter avec une application</button>
+        <a class="button" data-invite-whatsapp href="https://wa.me/">WhatsApp</a>
+        <a class="button" data-invite-facebook href="https://www.facebook.com/">Facebook</a>
+        <button class="button" type="button" data-invite-copy>Copier le lien</button>
+      </div>
+      <p class="muted" role="status" aria-live="polite"></p>
+    </section>
     <section class="card">
-      <p class="notice">Mode démonstration : les messages sont enregistrés uniquement dans le navigateur de cet appareil. Ils ne sont pas publiés ni partagés avec d’autres visiteurs. Évite d’y partager des informations personnelles.</p>
+      <p class="notice">Mode démonstration : messages et réactions restent dans le navigateur de cet appareil. Ils ne sont pas partagés entre visiteurs. Évite d’y publier des informations personnelles.</p>
       <div class="chat-log" id="chatLog" aria-live="polite"></div>
       <form class="form" id="chatForm">
         <label for="chatName">Ton pseudo</label><input id="chatName" name="name" maxlength="20" required autocomplete="nickname">
         <label for="chatMessage">Ton message</label><textarea id="chatMessage" name="message" maxlength="500" required></textarea>
+        <div class="chat-emoji-picker" aria-label="Ajouter une réaction">
+          <button class="button" type="button" data-chat-emoji="😊" aria-label="Ajouter un sourire">😊</button>
+          <button class="button" type="button" data-chat-emoji="💚" aria-label="Ajouter un cœur vert">💚</button>
+          <button class="button" type="button" data-chat-emoji="👏" aria-label="Ajouter des applaudissements">👏</button>
+          <button class="button" type="button" data-chat-emoji="🔥" aria-label="Ajouter une flamme">🔥</button>
+        </div>
         <button class="button primary" type="submit">Envoyer</button>
         <p id="chatStatus" class="muted" role="status" aria-live="polite"></p>
       </form>

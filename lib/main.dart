@@ -1140,6 +1140,12 @@ class _BundledSitePageState extends State<BundledSitePage> {
 
   Future<void> _initialize() async {
     try {
+      await _controller.addJavaScriptChannel(
+        'AppActions',
+        onMessageReceived: (message) {
+          if (message.message == 'shareInvite') _shareInvite();
+        },
+      );
       await _configureFileSelection();
     } catch (error) {
       _fileSelectionError = error.toString();
@@ -1218,6 +1224,20 @@ class _BundledSitePageState extends State<BundledSitePage> {
     }
   }
 
+  Future<void> _shareInvite() async {
+    try {
+      await _updateChannel.invokeMethod<void>('shareInvite');
+    } on PlatformException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(error.message ?? 'Impossible de partager le lien.'),
+          ),
+        );
+      }
+    }
+  }
+
   Future<_AvailableUpdate?> _findAvailableUpdate() async {
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 10)
@@ -1285,7 +1305,7 @@ class _BundledSitePageState extends State<BundledSitePage> {
     for (var index = 1; index <= 3; index++) {
       final difference =
           int.parse(firstMatch.group(index)!) - int.parse(secondMatch.group(index)!);
-      if (difference != 0) return difference.sign;
+      if (difference != 0) return difference < 0 ? -1 : 1;
     }
     return 0;
   }
@@ -1436,6 +1456,22 @@ class _BundledSitePageState extends State<BundledSitePage> {
                       _loadBundledPage();
                     },
                     child: const Icon(Icons.refresh),
+                  ),
+                ),
+              if (!_showSplash &&
+                  _loadError == null &&
+                  defaultTargetPlatform == TargetPlatform.android)
+                Positioned(
+                  top: 4,
+                  left: 4,
+                  child: Material(
+                    color: const Color(0xCC0D170E),
+                    shape: const CircleBorder(),
+                    child: IconButton(
+                      tooltip: 'Inviter des amis',
+                      onPressed: _shareInvite,
+                      icon: const Icon(Icons.person_add_alt_1),
+                    ),
                   ),
                 ),
               if (!_showSplash &&
