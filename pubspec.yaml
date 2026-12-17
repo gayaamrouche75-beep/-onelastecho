@@ -1,0 +1,32 @@
+name: gaya_sweatcoin
+description: Gaya Amrouche's Sweatcoin community landing app.
+publish_to: "none"
+version: 1.8.0+9
+
+environment:
+  sdk: ">=3.8.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  url_launcher: ^6.3.2
+  webview_flutter: ^4.10.0
+  webview_flutter_android: ^4.3.0
+  permission_handler: ^12.0.0
+  file_picker: ^10.3.9
+  share_plus: ^10.1.4
+  google_mobile_ads: ^7.0.0
+  connectivity_plus: ^6.1.0
+  shared_preferences: ^2.3.0
+  http: ^1.2.2
+  flutter_secure_storage: ^9.2.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  assets:
+    - assets/app-ads.txt
+  uses-material-design: true
