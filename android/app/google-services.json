@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "716473799535",
+    "firebase_url": "https://studio-5553771360-90dbe-default-rtdb.europe-west1.firebasedatabase.app",
+    "project_id": "studio-5553771360-90dbe",
+    "storage_bucket": "studio-5553771360-90dbe.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:716473799535:android:c2a53522576d71d0324e9a",
+        "android_client_info": {
+          "package_name": "com.onelastecho.v4"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "716473799535-12l37tthdie94jdbdnhf7lodfpack1o2.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDrSOWnOObleIqVauzBuzE5s6CmM38BArE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "716473799535-12l37tthdie94jdbdnhf7lodfpack1o2.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "716473799535-0v8u4sjf4pf25kjbuf9n5pq9bneh58ui.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.unfollow.app"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
