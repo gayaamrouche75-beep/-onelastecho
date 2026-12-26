@@ -21,8 +21,7 @@ import 'package:url_launcher/url_launcher.dart';
 const _apiKey = 'AIzaSyDrSOWnOObleIqVauzBuzE5s6CmM38BArE'; // clé Firebase (publique)
 const _projectId = 'studio-5553771360-90dbe';
 
-// Cloudinary (stockage des photos). Ton site l'utilise déjà dans chat.html :
-// cherche "CLOUDINARY" dans ce fichier pour retrouver ces deux valeurs.
+// Cloudinary (stockage des photos).
 const _cloudName = 'mbwc5tzw';
 const _uploadPreset = 'x22bx_preset';
 
@@ -279,7 +278,8 @@ class Social {
     }
   }
 
-  Future<bool> _usernameTaken(String username) async {
+  /// Public : utilisé aussi depuis ProfilePage pour vérifier la disponibilité.
+  Future<bool> usernameTaken(String username) async {
     final d = await _fs('POST', '$_fsBase:runQuery', body: {
       'structuredQuery': {
         'from': [
@@ -303,14 +303,13 @@ class Social {
     return false;
   }
 
-  /// Crée un profil automatique (compte existant sans profil).
   Future<void> _ensureProfile() async {
     var base = (email ?? 'membre').split('@').first.toLowerCase();
     base = base.replaceAll(RegExp(r'[^a-z0-9_.]'), '');
     if (base.length < 3) base = 'membre$base';
     if (base.length > 16) base = base.substring(0, 16);
     var name = base;
-    if (await _usernameTaken(name)) {
+    if (await usernameTaken(name)) {
       name = '$base${Random().nextInt(900) + 100}';
     }
     await saveProfile(username: name, bio: '');
@@ -321,8 +320,7 @@ class Social {
         {'email': mail, 'password': password, 'returnSecureToken': true});
     await _apply(d, mail);
     try {
-      if (await _usernameTaken(username)) {
-        // On annule le compte qu'on vient de créer.
+      if (await usernameTaken(username)) {
         try {
           await _identity('accounts:delete', {'idToken': _idToken});
         } catch (_) {}
@@ -334,7 +332,6 @@ class Social {
       await signOut();
       rethrow;
     }
-    // E-mail de vérification (sans bloquer l'inscription).
     try {
       final token = await _token();
       await _identity('accounts:sendOobCode', {'requestType': 'VERIFY_EMAIL', 'idToken': token});
@@ -531,7 +528,6 @@ class Social {
       throw SocialException('Envoi de la photo impossible : $msg');
     }
     final url = d['secure_url'] as String;
-    // Image allégée à l'affichage : 1080 px max, qualité/format automatiques.
     return url.replaceFirst('/upload/', '/upload/w_1080,c_limit,q_auto,f_auto/');
   }
 
@@ -710,9 +706,8 @@ class _SocialHomeState extends State<SocialHome> {
   final _chatsKey = GlobalKey<_MessagesPageState>();
   Timer? _unreadTimer;
   bool _loading = true;
-  int _tab = 0; // pages : 0 fil, 1 recherche, 2 messages, 3 profil
+  int _tab = 0;
 
-  // boutons du bas : 0 fil, 1 recherche, 2 publier (action), 3 messages, 4 profil
   static const _pageOfNav = [0, 1, -1, 2, 3];
   static const _navOfPage = [0, 1, 3, 4];
 
@@ -1855,7 +1850,7 @@ class _ProfilePageState extends State<ProfilePage> {
       return;
     }
     try {
-      if (u != _s.me?.username && await _s._usernameTaken(u)) {
+      if (u != _s.me?.username && await _s.usernameTaken(u)) {
         if (mounted) _snack(context, 'Ce nom d\'utilisateur est déjà pris.');
         return;
       }
@@ -1870,7 +1865,6 @@ class _ProfilePageState extends State<ProfilePage> {
     await _s.signOut();
     widget.onLogout();
     if (mounted) {
-      // Retour à l'écran de connexion de la communauté.
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(builder: (_) => const SocialHome()),
       );
@@ -1987,7 +1981,6 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 }
-
 
 // ---------------------------------------------------------------------------
 // Messages privés, recherche, profils des autres
@@ -2199,7 +2192,6 @@ extension SocialChat on Social {
     await sendMessage(other, caption, imageUrl: url);
   }
 
-  /// Marque la conversation comme lue (met à jour mon horodatage « vu »).
   Future<void> markSeen(Profile other) async {
     final id = uid;
     if (id == null) return;
@@ -2589,11 +2581,11 @@ class _UserPageState extends State<UserPage> {
                       ),
                     )),
                     child: CachedNetworkImage(
-                    imageUrl: post.imageUrl,
-                    fit: BoxFit.cover,
-                    errorWidget: (context, url, error) =>
-                        const Center(child: Icon(Icons.broken_image_outlined)),
-                  ),
+                      imageUrl: post.imageUrl,
+                      fit: BoxFit.cover,
+                      errorWidget: (context, url, error) =>
+                          const Center(child: Icon(Icons.broken_image_outlined)),
+                    ),
                   );
                 },
               ),
@@ -2629,7 +2621,6 @@ class _ChatPageState extends State<ChatPage> {
     _chatId = chatIdFor(_s.uid ?? '', widget.other.uid);
     _load();
     _s.markSeen(widget.other);
-    // Pas de temps réel en REST : on actualise toutes les 4 secondes.
     _timer = Timer.periodic(const Duration(seconds: 4), (_) => _load(silent: true));
   }
 
@@ -2860,7 +2851,6 @@ class _ChatPageState extends State<ChatPage> {
     );
   }
 }
-
 
 // ---------------------------------------------------------------------------
 // Stories (24 h)
@@ -3248,7 +3238,6 @@ class _StoryViewerState extends State<StoryViewer> with SingleTickerProviderStat
   }
 }
 
-
 // ---------------------------------------------------------------------------
 // Activité (pas) et classement
 // ---------------------------------------------------------------------------
@@ -3269,7 +3258,6 @@ class LeaderEntry {
   int steps;
 }
 
-/// Compte les pas avec le capteur du téléphone (rien n'est envoyé si le partage est désactivé).
 class ActivityTracker {
   ActivityTracker._();
   static final instance = ActivityTracker._();
@@ -3326,7 +3314,6 @@ class ActivityTracker {
     } catch (_) {}
   }
 
-  /// Démarre au lancement de l'application si le suivi a déjà été activé.
   Future<void> startIfEnabled() async {
     try {
       final p = await SharedPreferences.getInstance();
@@ -3366,7 +3353,6 @@ class ActivityTracker {
       _baseTotal = total;
       _offset = 0;
     } else if (total < _lastTotal) {
-      // Le téléphone a redémarré : le compteur repart de zéro.
       _offset += max(0, _lastTotal - _baseTotal);
       _baseTotal = 0;
     }
@@ -3772,7 +3758,9 @@ class _ActivityPageState extends State<ActivityPage> {
                             width: 14,
                             height: 100 * values[i] / top + 2,
                             decoration: BoxDecoration(
-                              color: values[i] >= _t.goal ? _accent : _accent.withValues(alpha: 0.45),
+                              color: values[i] >= _t.goal
+                                  ? _accent
+                                  : _accent.withOpacity(0.45),
                               borderRadius: BorderRadius.circular(6),
                             ),
                           ),
@@ -3795,7 +3783,9 @@ class _ActivityPageState extends State<ActivityPage> {
     Widget column(LeaderEntry? e, int rank, double h) {
       if (e == null) return const Expanded(child: SizedBox());
       final mine = e.uid == _s.uid;
-      final medal = rank == 1 ? Colors.amber : (rank == 2 ? Colors.blueGrey.shade200 : Colors.brown.shade300);
+      final medal = rank == 1
+          ? Colors.amber
+          : (rank == 2 ? Colors.blueGrey.shade200 : Colors.brown.shade300);
       return Expanded(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.end,
@@ -3830,7 +3820,7 @@ class _ActivityPageState extends State<ActivityPage> {
               height: h,
               margin: const EdgeInsets.only(top: 8, left: 6, right: 6),
               decoration: BoxDecoration(
-                color: _accent.withValues(alpha: 0.15),
+                color: _accent.withOpacity(0.15),
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
               ),
             ),
@@ -3965,7 +3955,6 @@ class _ActivityPageState extends State<ActivityPage> {
   }
 }
 
-
 // ---------------------------------------------------------------------------
 // Abonnements
 // ---------------------------------------------------------------------------
@@ -4059,7 +4048,6 @@ extension SocialFollow on Social {
     return out;
   }
 
-  /// Dernières publications des personnes suivies (5 par personne, 15 personnes max).
   Future<List<Post>> fetchFollowingPosts() async {
     final ids = (await fetchFollowingIds()).take(15).toList();
     final all = <Post>[];
@@ -4120,7 +4108,7 @@ class _StatsRow extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// Points G.A, défis du jour et badges (jeu local entre membres)
+// Points G.A, défis du jour et badges
 // ---------------------------------------------------------------------------
 class Challenge {
   Challenge(this.id, this.title, this.progress, this.reward, this.done, this.claimed);
@@ -4196,7 +4184,8 @@ class Gamification {
     _rollDay();
     Challenge make(String id, String title, double ratio, int reward) {
       final done = ratio >= 1.0;
-      return Challenge(id, title, ratio.clamp(0.0, 1.0).toDouble(), reward, done, _claimed.contains(id));
+      return Challenge(
+          id, title, ratio.clamp(0.0, 1.0).toDouble(), reward, done, _claimed.contains(id));
     }
 
     return [
@@ -4207,7 +4196,6 @@ class Gamification {
     ];
   }
 
-  /// Ajoute les points des défis terminés (une seule fois par défi et par jour).
   Future<void> claim(int steps, int goal) async {
     await load();
     var gained = 0;
@@ -4248,18 +4236,42 @@ List<BadgeInfo> computeBadges({required int followers, required int posts}) {
   ];
 }
 
+/// Affiche les badges sous forme de pastilles (utilisé dans ProfilePage).
 Widget _badgesWrap(List<BadgeInfo> badges) {
   return Wrap(
     spacing: 8,
-    runSpacing: 4,
+    runSpacing: 8,
     children: [
       for (final b in badges)
-        Chip(
-          avatar: Icon(b.icon, size: 18, color: b.unlocked ? _accent : Colors.white24),
-          label: Text(b.label,
-              style: TextStyle(fontSize: 12, color: b.unlocked ? null : Colors.white38)),
-          side: BorderSide(color: b.unlocked ? _accent : Colors.white12),
-          visualDensity: VisualDensity.compact,
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: b.unlocked ? _accent.withOpacity(0.15) : Colors.white10,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: b.unlocked ? _accent : Colors.white24,
+              width: 1,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                b.icon,
+                size: 14,
+                color: b.unlocked ? _accent : Colors.white38,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                b.label,
+                style: TextStyle(
+                  fontSize: 11,
+                  color: b.unlocked ? _accent : Colors.white38,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
         ),
     ],
   );
