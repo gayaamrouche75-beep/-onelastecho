@@ -1,0 +1,10 @@
+.dart_tool/
+.flutter-plugins-dependencies
+build.log
+google-services.json
+android/app/google-services.json
+lib/firebase_options.dart
+build.log
+flutter_*.log
+.dart_tool/
+.flutter-plugins-dependencies
